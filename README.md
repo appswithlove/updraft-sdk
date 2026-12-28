@@ -220,7 +220,7 @@ Enable it on getupdraft.com in your app edit menu. The SDK compares the installe
 
 With `updraft-sdk` the prompt is a card at the bottom of the screen, and the app stays usable. It shows the release notes from Updraft. "Remind me later" hides that version for one day. On iOS and with `UpdraftEventHost` the prompt is a dialog.
 
-On Android, the update prompt stays hidden when an MDM or Google Play installed the app, or when the device blocks installing apps. The same APK can go to Updraft and to an MDM.
+On Android, the update prompt stays hidden when Google Play or a device admin (MDM) installed the app, or when the device blocks installing apps. An MDM that is not a device admin and uses the system's package installer looks the same as Updraft, so the prompt still appears. In that case turn off auto update on getupdraft.com, or set `storeRelease = true` in the build for the MDM.
 
 ### In-app updates (Android)
 
