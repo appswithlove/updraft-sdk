@@ -9,7 +9,7 @@ class CheckFeedbackEnabledInteractor(
 ) {
     suspend fun run(): CheckFeedbackResultModel {
         val isEnabled = api.isFeedbackEnabled()
-        val previouslyEnabled = store.getBoolean(IS_FEEDBACK_ENABLED_PROPERTY, false)
+        val previouslyEnabled = wasEnabled()
 
         val showAlert = isEnabled != previouslyEnabled
         val alertType = if (!isEnabled && previouslyEnabled) {
@@ -20,6 +20,9 @@ class CheckFeedbackEnabledInteractor(
         store.putBoolean(IS_FEEDBACK_ENABLED_PROPERTY, isEnabled)
         return CheckFeedbackResultModel(showAlert, alertType, isEnabled)
     }
+
+    /** The last answer from Updraft, false before the first one. */
+    fun wasEnabled(): Boolean = store.getBoolean(IS_FEEDBACK_ENABLED_PROPERTY, false)
 
     companion object {
         const val STORE_NAME = "feedback_enabled_storage"
