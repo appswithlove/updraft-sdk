@@ -3,8 +3,8 @@ package com.appswithlove.updraft
 import com.appswithlove.updraft.api.UpdraftApi
 import com.appswithlove.updraft.api.UpdraftApiContract
 import com.appswithlove.updraft.interactor.CheckFeedbackEnabledInteractor
-import com.appswithlove.updraft.interactor.CheckFeedbackResultModel
 import com.appswithlove.updraft.interactor.CheckUpdateInteractor
+import com.appswithlove.updraft.interactor.UpdateSnooze
 import com.appswithlove.updraft.platform.KeyValueStore
 import com.appswithlove.updraft.platform.ScreenshotGrabber
 import com.appswithlove.updraft.platform.ShakeDetector
@@ -25,6 +25,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 
@@ -37,6 +39,7 @@ internal class UpdraftController(
 ) {
     private val checkUpdateInteractor = CheckUpdateInteractor(api)
     private val checkFeedbackInteractor = CheckFeedbackEnabledInteractor(api, store)
+    private val updateSnooze = UpdateSnooze(store)
 
     private val _events = MutableSharedFlow<UpdraftEvent>(extraBufferCapacity = 16)
     private val pendingEvents = Channel<UpdraftEvent>(capacity = 32, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -74,23 +77,30 @@ internal class UpdraftController(
     var feedbackUiPresenter: FeedbackUiPresenter? = null
 
     fun onForeground() {
-        if (settings.showFeedbackAlert && settings.feedbackEnabled && !feedbackHintShown) {
-            feedbackHintShown = true
-            publish(UpdraftEvent.ShowFeedbackHint)
-        }
-        checkForUpdate()
-        checkFeedbackEnabled()
+        checkForUpdate(ignoreSnooze = false)
+        if (settings.feedbackEnabled) checkFeedbackEnabled()
     }
 
-    fun checkForUpdate() {
+    /** Follows the last answer from Updraft, also while offline. */
+    fun shakeOpensFeedback(): Boolean = checkFeedbackInteractor.wasEnabled()
+
+    fun checkForUpdate(ignoreSnooze: Boolean = true) {
         scope.launch {
             try {
                 val result = checkUpdateInteractor.checkUpdate()
                 val url = result.url
-                if (result.showAlert && url != null && !updateAlertShown) {
+                val snoozed = !ignoreSnooze && updateSnooze.isSnoozed(result.version)
+                if (result.showAlert && url != null && !updateAlertShown && !snoozed) {
                     updateAlertShown = true
                     publish(
-                        UpdraftEvent.UpdateAvailable(url, result.version, result.yourVersion, result.createAt),
+                        UpdraftEvent.UpdateAvailable(
+                            url = url,
+                            version = result.version,
+                            yourVersion = result.yourVersion,
+                            createAt = result.createAt,
+                            buildUrl = result.buildUrl,
+                            whatsNew = result.whatsNew,
+                        ),
                     )
                 }
             } catch (t: Throwable) {
@@ -100,19 +110,39 @@ internal class UpdraftController(
         }
     }
 
+    fun snoozeUpdate(event: UpdraftEvent.UpdateAvailable) {
+        updateSnooze.snooze(event.version)
+        // From here on the snooze decides, so a long-running app reminds again as well.
+        updateAlertShown = false
+    }
+
+    fun installUpdate(event: UpdraftEvent.UpdateAvailable, installer: UpdateInstaller): Flow<UpdateState> = flow {
+        // The link can expire while the prompt is open, so get a new one.
+        val freshUrl = try {
+            api.getLastVersion().buildUrl
+        } catch (e: CancellationException) {
+            throw e
+        } catch (t: Throwable) {
+            logError("could not refresh the build link", t)
+            null
+        }
+        emitAll(installer.install(freshUrl?.ifBlank { null } ?: checkNotNull(event.buildUrl)))
+    }
+
+    private fun showFeedbackHint() {
+        if (!settings.showFeedbackAlert || feedbackHintShown) return
+        feedbackHintShown = true
+        publish(UpdraftEvent.ShowFeedbackHint)
+    }
+
     private fun checkFeedbackEnabled() {
         scope.launch {
             try {
                 val result = checkFeedbackInteractor.run()
-                if (result.showAlert) {
-                    when (result.alertType) {
-                        CheckFeedbackResultModel.AlertType.FeedbackDisabled ->
-                            publish(UpdraftEvent.FeedbackDisabled)
-                        CheckFeedbackResultModel.AlertType.HowToGiveFeedback ->
-                            if (settings.showFeedbackAlert) publish(UpdraftEvent.ShowFeedbackHint)
-                    }
-                }
-                if (!result.isFeedbackEnabled) {
+                if (result.isFeedbackEnabled) {
+                    showFeedbackHint()
+                } else {
+                    if (result.showAlert) publish(UpdraftEvent.FeedbackDisabled)
                     publish(UpdraftEvent.CloseFeedback)
                 }
             } catch (t: Throwable) {
@@ -177,6 +207,12 @@ object Updraft {
      */
     var screenshotGrabber: ScreenshotGrabber? = null
 
+    /**
+     * Installs updates without leaving the app. Set by the `updraft-sdk-installer` module; without it
+     * the update prompt opens the download page.
+     */
+    var updateInstaller: UpdateInstaller? = null
+
     private fun resolveNavigationStack(): String {
         if (currentSettings?.sendNavigationStack != true) return ""
         return navigationStackProvider?.invoke()?.joinToString(", ") ?: currentNavigationStack()
@@ -200,7 +236,10 @@ object Updraft {
         if (settings.storeRelease) return
 
         if (settings.feedbackEnabled) {
-            val detector = createShakeDetector { showFeedback() }
+            // The detector pauses itself after a shake, so an ignored one has to resume it.
+            val detector = createShakeDetector {
+                if (newController.shakeOpensFeedback()) showFeedback() else shakeDetector?.setEnabled(true)
+            }
             shakeDetector = detector
             detector.start()
         }
@@ -232,6 +271,17 @@ object Updraft {
         requireController().sendFeedback(screenshotPng, type, description, email)
 
     fun openUpdateUrl(url: String) = openUrl(url)
+
+    /** True when [installUpdate] can install this update, false when only [openUpdateUrl] can. */
+    fun canInstallUpdate(event: UpdraftEvent.UpdateAvailable): Boolean =
+        updateInstaller != null && event.buildUrl != null
+
+    /** Downloads and installs the update. Requires [canInstallUpdate]. */
+    fun installUpdate(event: UpdraftEvent.UpdateAvailable): Flow<UpdateState> =
+        requireController().installUpdate(event, checkNotNull(updateInstaller) { "No update installer" })
+
+    /** Hides the prompt for this version for a day. [checkForUpdate] still shows it. */
+    fun snoozeUpdate(event: UpdraftEvent.UpdateAvailable) = requireController().snoozeUpdate(event)
 
     fun setFeedbackUiPresenter(presenter: FeedbackUiPresenter?) {
         requireController().feedbackUiPresenter = presenter

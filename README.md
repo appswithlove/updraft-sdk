@@ -44,18 +44,20 @@ You always need:
 | `updraft-sdk` | Native Android app (Views or Compose). Everything works out of the box, no wiring needed. Android only. |
 | `updraft-core` | You want the logic without any UI: your own feedback screen, or a size sensitive app avoiding Compose. Android and iOS. |
 | `updraft-core` + `updraft-ui-compose` | KMP / Compose Multiplatform app using the built in feedback UI. Android and iOS. |
+| `updraft-sdk-installer` | Optional, on top of `updraft-sdk`: installs updates inside the app. Only for builds you upload to Updraft, see [In-app updates](#in-app-updates-android). |
 
 3. **Version catalog** entries (all artifacts share one version):
 
 ```toml
 # libs.versions.toml
 [versions]
-updraft = "2.0.2"
+updraft = "2.1.0"
 
 [libraries]
 updraft-sdk = { module = "com.appswithlove.updraft:updraft-sdk", version.ref = "updraft" }
 updraft-core = { module = "com.appswithlove.updraft:updraft-core", version.ref = "updraft" }
 updraft-ui-compose = { module = "com.appswithlove.updraft:updraft-ui-compose", version.ref = "updraft" }
+updraft-sdk-installer = { module = "com.appswithlove.updraft:updraft-sdk-installer", version.ref = "updraft" }
 ```
 
 4. **Start the SDK once at app launch** (where exactly, see your platform section below):
@@ -74,8 +76,8 @@ Optional `UpdraftSettings` parameters:
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `logLevel` | `LogLevel.Error` | `None`, `Error`, or `Debug` console logging |
-| `showFeedbackAlert` | `true` | show the "shake to give feedback" hint dialog |
-| `feedbackEnabled` | `true` | set `false` to force disable feedback |
+| `showFeedbackAlert` | `true` | show the "shake to give feedback" hint |
+| `feedbackEnabled` | `true` | set `false` to turn off the shake gesture and its messages, whatever is set in Updraft |
 | `storeRelease` | `false` | set `true` in store builds to disable Updraft features |
 | `sendNavigationStack` | `true` | set `false` to never send navigation info with feedback |
 | `baseUrl` | production API | override only for self hosted Updraft instances |
@@ -214,6 +216,30 @@ The XCFramework wraps `updraft-core` only, without the Compose feedback UI. Buil
 
 Enable it on getupdraft.com in your app edit menu. The SDK compares the installed build number with the newest build uploaded to Updraft and prompts the user when a newer one exists. Increment the build number on every upload. Micro versions compare correctly, for example 1.2.3.20180804 is newer than 1.2.3.20180803.
 
+With `updraft-sdk` the prompt is a card at the bottom of the screen, and the app stays usable. It shows the release notes from Updraft. "Remind me later" hides that version for one day. On iOS and with `UpdraftEventHost` the prompt is a dialog.
+
+### In-app updates (Android)
+
+By default the card opens the download page. With `updraft-sdk-installer` it downloads and installs the update itself:
+
+```kotlin
+// build.gradle.kts, with a "staging" flavor for Updraft and a "production" flavor for the store
+dependencies {
+    implementation(libs.updraft.sdk)
+    "stagingImplementation"(libs.updraft.sdk.installer)
+}
+```
+
+No code needed, the module registers itself.
+
+**Keep it out of store builds.** It adds the permission `REQUEST_INSTALL_PACKAGES`, which Google Play only allows for few app types. If one build type serves both, add the dependency only when a Gradle property is set.
+
+What users see:
+
+- **First update**: Android asks once to allow installs from your app.
+- **Every update**: Android may ask to confirm, and Play Protect may suggest a scan. Both come from the system.
+- **After the update**: the app reopens, or a notification brings the user back. Android 13 and newer show the notification only if your app already has the notification permission.
+
 ### Feedback
 
 Enable it on getupdraft.com in your app edit menu. Users trigger feedback by shaking the device (Android and iOS) or taking a screenshot (iOS). They annotate the captured screenshot, fill a short form, and send. The upload lands on your Updraft dashboard with device info and the navigation stack.
@@ -276,4 +302,4 @@ UI strings live in `updraft-ui-compose/src/commonMain/composeResources/values*/s
 
 ## Release
 
-Pushing to the `production` branch triggers the [publish workflow](.github/workflows/publish.yml). It runs all tests, publishes `updraft-core`, `updraft-ui-compose`, and `updraft-sdk` to Maven Central, and creates a GitHub release. Bump `VERSION_NAME` in `updraft-sdk/gradle.properties` first; publishing an already tagged version fails fast.
+Pushing to the `production` branch triggers the [publish workflow](.github/workflows/publish.yml). It runs all tests, publishes `updraft-core`, `updraft-ui-compose`, `updraft-sdk`, and `updraft-sdk-installer` to Maven Central, and creates a GitHub release. Bump `VERSION_NAME` in the `gradle.properties` of all four modules first; publishing an already tagged version fails fast.

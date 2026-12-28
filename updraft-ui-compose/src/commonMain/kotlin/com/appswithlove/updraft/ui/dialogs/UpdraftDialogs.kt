@@ -39,7 +39,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-private fun relativeAgePhrase(age: RelativeAge): String = when (age) {
+internal fun relativeAgePhrase(age: RelativeAge): String = when (age) {
     is RelativeAge.JustNow -> stringResource(Res.string.updraft_relative_justNow)
     is RelativeAge.Hours -> pluralStringResource(Res.plurals.updraft_relative_hoursAgo, age.count, age.count)
     is RelativeAge.Days -> pluralStringResource(Res.plurals.updraft_relative_daysAgo, age.count, age.count)
@@ -142,7 +142,7 @@ fun UpdraftEventHost(events: Flow<UpdraftEvent>, onFeedbackRequested: () -> Unit
         UpdateAvailableDialog(
             event = event,
             onOpen = { url -> Updraft.openUpdateUrl(url); updateEvent = null },
-            onLater = { updateEvent = null },
+            onLater = { Updraft.snoozeUpdate(event); updateEvent = null },
         )
     }
     if (showHint) FeedbackHintDialog(onDismiss = { showHint = false })

@@ -1,11 +1,14 @@
 package com.appswithlove.updraft
 
 sealed interface UpdraftEvent {
+    /** [version] and [yourVersion] are build numbers. */
     data class UpdateAvailable(
         val url: String,
         val version: String?,
         val yourVersion: String?,
         val createAt: String?,
+        val buildUrl: String? = null,
+        val whatsNew: String? = null,
     ) : UpdraftEvent
 
     data object ShowFeedbackHint : UpdraftEvent

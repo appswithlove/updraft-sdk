@@ -9,6 +9,12 @@ private class UserDefaultsKeyValueStore(private val defaults: NSUserDefaults) : 
     override fun putBoolean(key: String, value: Boolean) {
         defaults.setBool(value, key)
     }
+
+    override fun getString(key: String): String? = defaults.stringForKey(key)
+
+    override fun putString(key: String, value: String) {
+        defaults.setObject(value, key)
+    }
 }
 
 actual fun createKeyValueStore(name: String): KeyValueStore =

@@ -5,10 +5,6 @@
             android:name="com.appswithlove.updraft.android.UpdraftFeedbackActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" />
-        <activity
-            android:name="com.appswithlove.updraft.android.UpdraftOverlayActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updraft_installer_channel">App updates</string>
+    <string name="updraft_installer_updated_title">Update installed</string>
+    <string name="updraft_installer_updated_text">Version %1$s is ready. Tap to open.</string>
+</resources>
