@@ -60,6 +60,22 @@ class UpdraftControllerTest {
     }
 
     @Test
+    fun managedInstall_showsNoUpdate() = runTest {
+        val api = FakeApi().apply {
+            check = CheckLastVersionResponse(isNewVersion = true, isAutoupdateEnabled = true, version = "7")
+            last = GetLastVersionResponse(updateUrl = "https://u")
+        }
+        val controller = UpdraftController(settings, api, FakeStore(), this, isManagedInstall = { true })
+
+        controller.events.test {
+            controller.checkForUpdate(ignoreSnooze = false)
+            controller.checkForUpdate()
+            advanceUntilIdle()
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun onForeground_feedbackBecameDisabled_emitsFeedbackDisabled() = runTest {
         val api = FakeApi().apply { feedbackEnabled = false }
         val store = FakeStore().apply { map["is_feedback_enabled_property"] = true }
