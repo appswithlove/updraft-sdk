@@ -51,7 +51,7 @@ You always need:
 ```toml
 # libs.versions.toml
 [versions]
-updraft = "2.1.0"
+updraft = "2.1.1"
 
 [libraries]
 updraft-sdk = { module = "com.appswithlove.updraft:updraft-sdk", version.ref = "updraft" }
@@ -102,7 +102,9 @@ class App : Application() {
 }
 ```
 
-Done. Update dialogs, the shake gesture, and the feedback screen are wired automatically via `androidx.startup`. No context parameter, no activity registration.
+Done. The update card, the shake gesture, and the feedback screen are wired automatically via `androidx.startup`. No context parameter, no activity registration.
+
+To install updates without leaving the app, add `updraft-sdk-installer` to your Updraft builds, see [In-app updates](#in-app-updates-android).
 
 Size note: `updraft-sdk` pulls in the Compose runtime for its feedback UI. In a Views app without Compose this adds roughly 2 MB after R8. Apps that already use Compose see almost no extra size. If that is too much, use `updraft-core` with your own UI (section 4).
 
@@ -217,6 +219,8 @@ The XCFramework wraps `updraft-core` only, without the Compose feedback UI. Buil
 Enable it on getupdraft.com in your app edit menu. The SDK compares the installed build number with the newest build uploaded to Updraft and prompts the user when a newer one exists. Increment the build number on every upload. Micro versions compare correctly, for example 1.2.3.20180804 is newer than 1.2.3.20180803.
 
 With `updraft-sdk` the prompt is a card at the bottom of the screen, and the app stays usable. It shows the release notes from Updraft. "Remind me later" hides that version for one day. On iOS and with `UpdraftEventHost` the prompt is a dialog.
+
+On Android, the update prompt stays hidden when Google Play or a device admin (MDM) installed the app, or when the device blocks installing apps. An MDM that is not a device admin and uses the system's package installer looks the same as Updraft, so the prompt still appears. In that case turn off auto update on getupdraft.com, or set `storeRelease = true` in the build for the MDM.
 
 ### In-app updates (Android)
 

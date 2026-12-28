@@ -23,6 +23,12 @@ expect fun createScreenshotGrabber(): ScreenshotGrabber
 
 expect fun openUrl(url: String)
 
+/**
+ * True when a company (MDM) or a store keeps this app up to date, or when the user may not install
+ * apps. An update prompt would lead nowhere there.
+ */
+expect fun isManagedInstall(): Boolean
+
 interface AppForegroundObserver {
     fun start()
 }
