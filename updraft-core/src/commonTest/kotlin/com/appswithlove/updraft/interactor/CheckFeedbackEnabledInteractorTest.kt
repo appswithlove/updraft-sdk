@@ -17,6 +17,9 @@ private class FakeStore : KeyValueStore {
     val map = mutableMapOf<String, Boolean>()
     override fun getBoolean(key: String, default: Boolean) = map[key] ?: default
     override fun putBoolean(key: String, value: Boolean) { map[key] = value }
+    val strings = mutableMapOf<String, String>()
+    override fun getString(key: String) = strings[key]
+    override fun putString(key: String, value: String) { strings[key] = value }
 }
 
 private class FakeApi(var feedbackEnabled: Boolean) : UpdraftApiContract {

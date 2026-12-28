@@ -7,6 +7,11 @@
     <string name="updraft_button_redo">Wiederholen</string>
     <string name="updraft_button_sendFeedback">Feedback senden</string>
     <string name="updraft_button_undo">Rückgängig</string>
+    <string name="updraft_feedbackCard_close">Hinweis ausblenden</string>
+    <string name="updraft_feedbackCard_disabledDescription">Schütteln öffnet kein Feedback mehr</string>
+    <string name="updraft_feedbackCard_disabledTitle">Feedback ist ausgeschaltet</string>
+    <string name="updraft_feedbackCard_hintDescription">Fehler melden oder Ideen teilen</string>
+    <string name="updraft_feedbackCard_hintTitle">Für Feedback schütteln</string>
     <string name="updraft_feedbackDialog_description">Schütteln Sie das Smartphone, um ein Feedback zu geben oder einen Fehler zu melden.</string>
     <string name="updraft_feedbackDialog_title">Feedback geben</string>
     <string name="updraft_feedbackDisabled_description">Die Feedback-Funktion wurde deaktiviert. Sie können nicht länger ein Feedback senden oder einen Fehler melden, indem Sie das Smartphone schütteln.</string>
@@ -34,4 +39,22 @@
     <string name="updraft_updateAvailable_title">Neue Version verfügbar</string>
     <string name="updraft_updateAvailable_titleWithVersion">Neue Version (%1$s) verfügbar</string>
     <string name="updraft_updateAvailable_yourVersion">Sie verwenden aktuell Version %1$s.</string>
+    <string name="updraft_updateCard_build">Build %1$s</string>
+    <string name="updraft_updateCard_cancelDownload">Download abbrechen</string>
+    <string name="updraft_updateCard_cancelInstall">Installation abbrechen</string>
+    <string name="updraft_updateCard_downloadProgress">%1$s von %2$s MB</string>
+    <string name="updraft_updateCard_downloading">Update wird geladen</string>
+    <string name="updraft_updateCard_failedCanceled">Installation abgebrochen.</string>
+    <string name="updraft_updateCard_failedDownload">Download fehlgeschlagen. Prüfen Sie die Internetverbindung.</string>
+    <string name="updraft_updateCard_failedInstall">Installation fehlgeschlagen. Öffnen Sie stattdessen die Download-Seite.</string>
+    <string name="updraft_updateCard_hideNotes">Neuerungen ausblenden</string>
+    <string name="updraft_updateCard_installButton">Update installieren</string>
+    <string name="updraft_updateCard_installed">Update installiert</string>
+    <string name="updraft_updateCard_installing">Update wird installiert</string>
+    <string name="updraft_updateCard_installingHint">Die App wird dabei kurz beendet</string>
+    <string name="updraft_updateCard_laterButton">Später erinnern</string>
+    <string name="updraft_updateCard_openButton">Download öffnen</string>
+    <string name="updraft_updateCard_showNotes">Neuerungen anzeigen</string>
+    <string name="updraft_updateCard_title">Neue Version</string>
+    <string name="updraft_updateCard_whatsNew">Was ist neu</string>
 </resources>

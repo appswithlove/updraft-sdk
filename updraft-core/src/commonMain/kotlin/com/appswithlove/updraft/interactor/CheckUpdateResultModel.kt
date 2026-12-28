@@ -6,4 +6,6 @@ data class CheckUpdateResultModel(
     val version: String? = null,
     val yourVersion: String? = null,
     val createAt: String? = null,
+    val buildUrl: String? = null,
+    val whatsNew: String? = null,
 )
