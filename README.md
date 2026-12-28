@@ -76,7 +76,7 @@ Optional `UpdraftSettings` parameters:
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `logLevel` | `LogLevel.Error` | `None`, `Error`, or `Debug` console logging |
-| `showFeedbackAlert` | `true` | show the "shake to give feedback" hint dialog |
+| `showFeedbackAlert` | `true` | show the "shake to give feedback" hint |
 | `feedbackEnabled` | `true` | set `false` to force disable feedback |
 | `storeRelease` | `false` | set `true` in store builds to disable Updraft features |
 | `sendNavigationStack` | `true` | set `false` to never send navigation info with feedback |

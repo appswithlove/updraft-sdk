@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 object UpdraftAndroid {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val updateCard = UpdateCardHost(scope)
+    private val cards = CardHost(scope)
     private var started = false
 
     fun autoWire() {
@@ -23,18 +23,17 @@ object UpdraftAndroid {
         scope.launch {
             // Wait until the host app calls Updraft.start()
             while (!runCatching { Updraft.settings }.isSuccess) delay(100)
-            updateCard.start()
+            cards.start()
             Updraft.events.collect { event ->
-                val context = UpdraftContext.application
                 when (event) {
-                    is UpdraftEvent.UpdateAvailable -> updateCard.show(event)
+                    is UpdraftEvent.UpdateAvailable -> cards.show(event)
 
-                    UpdraftEvent.ShowFeedbackHint,
-                    UpdraftEvent.FeedbackDisabled,
-                    -> UpdraftOverlayActivity.launch(context, event)
+                    UpdraftEvent.ShowFeedbackHint -> cards.showFeedbackHint()
+
+                    UpdraftEvent.FeedbackDisabled -> cards.showFeedbackDisabled()
 
                     UpdraftEvent.FeedbackRequested ->
-                        UpdraftFeedbackActivity.launch(context, Updraft.takePendingScreenshot())
+                        UpdraftFeedbackActivity.launch(UpdraftContext.application, Updraft.takePendingScreenshot())
 
                     UpdraftEvent.CloseFeedback, is UpdraftEvent.Error -> Unit
                 }

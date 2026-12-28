@@ -7,6 +7,11 @@
     <string name="updraft_button_redo">Wiederholen</string>
     <string name="updraft_button_sendFeedback">Feedback senden</string>
     <string name="updraft_button_undo">Rückgängig</string>
+    <string name="updraft_feedbackCard_close">Hinweis ausblenden</string>
+    <string name="updraft_feedbackCard_disabledDescription">Schütteln öffnet kein Feedback mehr</string>
+    <string name="updraft_feedbackCard_disabledTitle">Feedback ist ausgeschaltet</string>
+    <string name="updraft_feedbackCard_hintDescription">Fehler melden oder Ideen teilen</string>
+    <string name="updraft_feedbackCard_hintTitle">Für Feedback schütteln</string>
     <string name="updraft_feedbackDialog_description">Schütteln Sie das Smartphone, um ein Feedback zu geben oder einen Fehler zu melden.</string>
     <string name="updraft_feedbackDialog_title">Feedback geben</string>
     <string name="updraft_feedbackDisabled_description">Die Feedback-Funktion wurde deaktiviert. Sie können nicht länger ein Feedback senden oder einen Fehler melden, indem Sie das Smartphone schütteln.</string>

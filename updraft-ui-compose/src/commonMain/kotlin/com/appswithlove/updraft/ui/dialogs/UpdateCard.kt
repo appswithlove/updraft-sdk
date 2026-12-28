@@ -90,7 +90,7 @@ private val LightColors =
 private val DarkColors =
     CardColors(Color(0xFF2F2F33), Color.White, Color(0xFFB4B4BA), Color(0xFF3F3F45), Color(0xFFFFB4AB))
 
-private val HeaderShape = RoundedCornerShape(12.dp)
+internal val HeaderShape = RoundedCornerShape(12.dp)
 
 @Composable
 private fun cardColors() = if (isSystemInDarkTheme()) DarkColors else LightColors
@@ -136,7 +136,7 @@ fun UpdateCard(
 fun UpdateInstalledCard(version: String, appIcon: ImageBitmap?, modifier: Modifier = Modifier) {
     CardSurface(modifier) {
         Header(
-            appIcon = appIcon,
+            icon = { AppIcon(appIcon) },
             title = stringResource(Res.string.updraft_updateCard_installed),
             subtitle = version,
         )
@@ -144,7 +144,7 @@ fun UpdateInstalledCard(version: String, appIcon: ImageBitmap?, modifier: Modifi
 }
 
 @Composable
-private fun CardSurface(modifier: Modifier, content: @Composable () -> Unit) {
+internal fun CardSurface(modifier: Modifier, content: @Composable () -> Unit) {
     val colors = cardColors()
     // No top inset: it would add an invisible strip above the card.
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -195,7 +195,7 @@ private fun AvailableContent(
         if (expanded) Res.string.updraft_updateCard_hideNotes else Res.string.updraft_updateCard_showNotes,
     )
     Header(
-        appIcon = appIcon,
+        icon = { AppIcon(appIcon) },
         title = stringResource(Res.string.updraft_updateCard_title),
         subtitle = listOfNotNull(build, age).joinToString(" · "),
         modifier = if (notes == null) {
@@ -238,13 +238,13 @@ private fun AvailableContent(
 private fun DownloadingContent(state: UpdateState.Downloading, appIcon: ImageBitmap?, onCancel: () -> Unit) {
     val total = state.totalBytes?.takeIf { it > 0 }
     Header(
-        appIcon = appIcon,
+        icon = { AppIcon(appIcon) },
         title = stringResource(Res.string.updraft_updateCard_downloading),
         subtitle = total
             ?.let { stringResource(Res.string.updraft_updateCard_downloadProgress, state.downloadedBytes.toMb(), it.toMb()) }
             .orEmpty(),
     ) {
-        CancelButton(stringResource(Res.string.updraft_updateCard_cancelDownload), onCancel)
+        CloseButton(stringResource(Res.string.updraft_updateCard_cancelDownload), onCancel)
     }
     ProgressBar(total?.let { state.downloadedBytes.toFloat() / it })
 }
@@ -252,18 +252,18 @@ private fun DownloadingContent(state: UpdateState.Downloading, appIcon: ImageBit
 @Composable
 private fun InstallingContent(appIcon: ImageBitmap?, onCancel: () -> Unit) {
     Header(
-        appIcon = appIcon,
+        icon = { AppIcon(appIcon) },
         title = stringResource(Res.string.updraft_updateCard_installing),
         subtitle = stringResource(Res.string.updraft_updateCard_installingHint),
     ) {
-        CancelButton(stringResource(Res.string.updraft_updateCard_cancelInstall), onCancel)
+        CloseButton(stringResource(Res.string.updraft_updateCard_cancelInstall), onCancel)
     }
     ProgressBar(progress = null)
 }
 
 @Composable
-private fun Header(
-    appIcon: ImageBitmap?,
+internal fun Header(
+    icon: @Composable () -> Unit,
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
@@ -274,10 +274,7 @@ private fun Header(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (appIcon != null) {
-            // Same shape as the header's touch area, which would otherwise cut only the left corners.
-            Image(appIcon, contentDescription = null, modifier = Modifier.size(40.dp).clip(HeaderShape))
-        }
+        icon()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -292,6 +289,13 @@ private fun Header(
         }
         trailing()
     }
+}
+
+@Composable
+private fun AppIcon(icon: ImageBitmap?) {
+    if (icon == null) return
+    // Same shape as the header's touch area, which would otherwise cut only the left corners.
+    Image(icon, contentDescription = null, modifier = Modifier.size(40.dp).clip(HeaderShape))
 }
 
 @Composable
@@ -366,7 +370,7 @@ private fun ProgressBar(progress: Float?) {
 }
 
 @Composable
-private fun CancelButton(label: String, onClick: () -> Unit) {
+internal fun CloseButton(label: String, onClick: () -> Unit) {
     val color = cardColors().muted
     Box(
         modifier = Modifier

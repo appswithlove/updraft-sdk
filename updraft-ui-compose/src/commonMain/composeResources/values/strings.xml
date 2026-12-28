@@ -7,6 +7,11 @@
     <string name="updraft_button_redo">Redo</string>
     <string name="updraft_button_sendFeedback">Send Feedback</string>
     <string name="updraft_button_undo">Undo</string>
+    <string name="updraft_feedbackCard_close">Hide message</string>
+    <string name="updraft_feedbackCard_disabledDescription">Shaking no longer opens feedback</string>
+    <string name="updraft_feedbackCard_disabledTitle">Feedback is turned off</string>
+    <string name="updraft_feedbackCard_hintDescription">Report a bug or share an idea</string>
+    <string name="updraft_feedbackCard_hintTitle">Shake to give feedback</string>
     <string name="updraft_feedbackDialog_description">Shake the device to give a feedback or report a bug.</string>
     <string name="updraft_feedbackDialog_title">Give Feedback</string>
     <string name="updraft_feedbackDisabled_description">Feedback functionality has been disabled. You can no longer send a feedback or report a bug by shaking the device.</string>
