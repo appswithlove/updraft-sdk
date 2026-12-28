@@ -51,7 +51,7 @@ You always need:
 ```toml
 # libs.versions.toml
 [versions]
-updraft = "2.0.2"
+updraft = "2.1.0"
 
 [libraries]
 updraft-sdk = { module = "com.appswithlove.updraft:updraft-sdk", version.ref = "updraft" }
