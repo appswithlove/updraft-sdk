@@ -170,17 +170,6 @@ private fun CardSurface(modifier: Modifier, content: @Composable () -> Unit) {
     }
 }
 
-@Composable
-private fun versionLabel(event: UpdraftEvent.UpdateAvailable): String? {
-    val name = event.versionName?.ifBlank { null }
-    val build = event.version?.ifBlank { null }
-    return when {
-        build == null -> name
-        name == null -> stringResource(Res.string.updraft_updateCard_build, build)
-        else -> "$name ($build)"
-    }
-}
-
 @OptIn(ExperimentalTime::class)
 @Composable
 private fun AvailableContent(
@@ -198,13 +187,17 @@ private fun AvailableContent(
         ?.let { parseCreateAt(it) }
         ?.let { relativeAgePhrase(relativeAge(it, Clock.System.now())) }
 
+    val build = event.version
+        ?.ifBlank { null }
+        ?.let { stringResource(Res.string.updraft_updateCard_build, it) }
+
     val toggleLabel = stringResource(
         if (expanded) Res.string.updraft_updateCard_hideNotes else Res.string.updraft_updateCard_showNotes,
     )
     Header(
         appIcon = appIcon,
         title = stringResource(Res.string.updraft_updateCard_title),
-        subtitle = listOfNotNull(versionLabel(event), age).joinToString(" · "),
+        subtitle = listOfNotNull(build, age).joinToString(" · "),
         modifier = if (notes == null) {
             Modifier
         } else {

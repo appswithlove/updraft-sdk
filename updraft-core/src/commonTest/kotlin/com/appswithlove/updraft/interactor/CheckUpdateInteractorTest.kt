@@ -57,13 +57,12 @@ class CheckUpdateInteractorTest {
     @Test
     fun passesDetailsForThePrompt() = runTest {
         val api = FakeUpdateApi(
-            CheckLastVersionResponse(isNewVersion = true, isAutoupdateEnabled = true, whatsNew = "- Faster", versionName = "1.7"),
+            CheckLastVersionResponse(isNewVersion = true, isAutoupdateEnabled = true, whatsNew = "- Faster"),
             GetLastVersionResponse(updateUrl = "https://u", buildUrl = "https://b.apk"),
         )
         val result = CheckUpdateInteractor(api).checkUpdate()
         assertEquals("https://b.apk", result.buildUrl)
         assertEquals("- Faster", result.whatsNew)
-        assertEquals("1.7", result.versionName)
     }
 
     @Test

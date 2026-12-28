@@ -19,7 +19,6 @@ class CheckUpdateInteractor(private val api: UpdraftApiContract) {
             createAt = check.createAt,
             buildUrl = last.buildUrl?.ifBlank { null },
             whatsNew = check.whatsNew,
-            versionName = check.versionName,
         )
     }
 }

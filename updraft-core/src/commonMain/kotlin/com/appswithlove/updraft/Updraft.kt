@@ -102,7 +102,6 @@ internal class UpdraftController(
                             createAt = result.createAt,
                             buildUrl = result.buildUrl,
                             whatsNew = result.whatsNew,
-                            versionName = result.versionName,
                         ),
                     )
                 }

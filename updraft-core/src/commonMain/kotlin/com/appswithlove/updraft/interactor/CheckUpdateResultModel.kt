@@ -8,5 +8,4 @@ data class CheckUpdateResultModel(
     val createAt: String? = null,
     val buildUrl: String? = null,
     val whatsNew: String? = null,
-    val versionName: String? = null,
 )
