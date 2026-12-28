@@ -73,6 +73,18 @@ class UpdraftControllerTest {
     }
 
     @Test
+    fun firstStart_showsFeedbackHintOnlyOnce() = runTest {
+        val controller = UpdraftController(settings, FakeApi(), FakeStore(), this)
+
+        controller.events.test {
+            controller.onForeground()
+            assertIs<UpdraftEvent.ShowFeedbackHint>(awaitItem())
+            advanceUntilIdle()
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun feedbackRequested_emittedOnShakePath() = runTest {
         val controller = UpdraftController(settings, FakeApi(), FakeStore(), backgroundScope)
         controller.events.test {

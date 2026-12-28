@@ -46,12 +46,17 @@ internal class UpdateCardHost(private val scope: CoroutineScope) {
     private var content by mutableStateOf<Content?>(null)
     private var state by mutableStateOf<UpdateState?>(null)
     private var installJob: Job? = null
+    private var hideInstalledJob: Job? = null
     private var container: FrameLayout? = null
 
     fun start() = CurrentActivityManager.addListener { activity ->
+        hideInstalledJob?.cancel()
         if (activity == null || activity.isUpdraftScreen()) return@addListener
-        if (Updraft.updateInstaller?.consumeJustUpdated() == true) showInstalled()
+        if (Updraft.updateInstaller?.consumeJustUpdated() == true) {
+            content = currentAppInfo().let { Content.Installed("${it.versionName} (${it.versionCode})") }
+        }
         if (content != null) attach(activity)
+        if (content is Content.Installed) hideInstalledSoon()
     }
 
     fun show(event: UpdraftEvent.UpdateAvailable) {
@@ -61,12 +66,11 @@ internal class UpdateCardHost(private val scope: CoroutineScope) {
         CurrentActivityManager.current?.takeUnless { it.isUpdraftScreen() }?.let(::attach)
     }
 
-    private fun showInstalled() {
-        val installed = currentAppInfo().let { Content.Installed("${it.versionName} (${it.versionCode})") }
-        content = installed
-        scope.launch {
+    // Starts again on every resume, so the card doesn't run out behind the feedback hint.
+    private fun hideInstalledSoon() {
+        hideInstalledJob = scope.launch {
             delay(INSTALLED_VISIBLE_MS)
-            if (content == installed) hide()
+            if (content is Content.Installed) hide()
         }
     }
 

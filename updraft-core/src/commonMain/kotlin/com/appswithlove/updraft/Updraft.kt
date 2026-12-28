@@ -78,10 +78,7 @@ internal class UpdraftController(
     var feedbackUiPresenter: FeedbackUiPresenter? = null
 
     fun onForeground() {
-        if (settings.showFeedbackAlert && settings.feedbackEnabled && !feedbackHintShown) {
-            feedbackHintShown = true
-            publish(UpdraftEvent.ShowFeedbackHint)
-        }
+        if (settings.feedbackEnabled) showFeedbackHint()
         checkForUpdate(ignoreSnooze = false)
         checkFeedbackEnabled()
     }
@@ -131,6 +128,12 @@ internal class UpdraftController(
         emitAll(installer.install(freshUrl?.ifBlank { null } ?: checkNotNull(event.buildUrl)))
     }
 
+    private fun showFeedbackHint() {
+        if (!settings.showFeedbackAlert || feedbackHintShown) return
+        feedbackHintShown = true
+        publish(UpdraftEvent.ShowFeedbackHint)
+    }
+
     private fun checkFeedbackEnabled() {
         scope.launch {
             try {
@@ -140,7 +143,7 @@ internal class UpdraftController(
                         CheckFeedbackResultModel.AlertType.FeedbackDisabled ->
                             publish(UpdraftEvent.FeedbackDisabled)
                         CheckFeedbackResultModel.AlertType.HowToGiveFeedback ->
-                            if (settings.showFeedbackAlert) publish(UpdraftEvent.ShowFeedbackHint)
+                            showFeedbackHint()
                     }
                 }
                 if (!result.isFeedbackEnabled) {
