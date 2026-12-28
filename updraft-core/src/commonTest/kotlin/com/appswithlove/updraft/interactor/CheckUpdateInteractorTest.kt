@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private class FakeUpdateApi(
@@ -51,5 +52,27 @@ class CheckUpdateInteractorTest {
     fun autoupdateDisabled_noAlert() = runTest {
         val api = FakeUpdateApi(CheckLastVersionResponse(isNewVersion = true, isAutoupdateEnabled = false))
         assertFalse(CheckUpdateInteractor(api).checkUpdate().showAlert)
+    }
+
+    @Test
+    fun passesDetailsForThePrompt() = runTest {
+        val api = FakeUpdateApi(
+            CheckLastVersionResponse(isNewVersion = true, isAutoupdateEnabled = true, whatsNew = "- Faster", versionName = "1.7"),
+            GetLastVersionResponse(updateUrl = "https://u", buildUrl = "https://b.apk"),
+        )
+        val result = CheckUpdateInteractor(api).checkUpdate()
+        assertEquals("https://b.apk", result.buildUrl)
+        assertEquals("- Faster", result.whatsNew)
+        assertEquals("1.7", result.versionName)
+    }
+
+    @Test
+    fun emptyBuildUrl_countsAsMissing() = runTest {
+        // The backend sends "" when a version has no file.
+        val api = FakeUpdateApi(
+            CheckLastVersionResponse(isNewVersion = true, isAutoupdateEnabled = true),
+            GetLastVersionResponse(updateUrl = "https://u", buildUrl = ""),
+        )
+        assertNull(CheckUpdateInteractor(api).checkUpdate().buildUrl)
     }
 }

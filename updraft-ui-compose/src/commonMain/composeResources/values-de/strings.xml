@@ -34,4 +34,22 @@
     <string name="updraft_updateAvailable_title">Neue Version verfügbar</string>
     <string name="updraft_updateAvailable_titleWithVersion">Neue Version (%1$s) verfügbar</string>
     <string name="updraft_updateAvailable_yourVersion">Sie verwenden aktuell Version %1$s.</string>
+    <string name="updraft_updateCard_build">Build %1$s</string>
+    <string name="updraft_updateCard_cancelDownload">Download abbrechen</string>
+    <string name="updraft_updateCard_cancelInstall">Installation abbrechen</string>
+    <string name="updraft_updateCard_downloadProgress">%1$s von %2$s MB</string>
+    <string name="updraft_updateCard_downloading">Update wird geladen</string>
+    <string name="updraft_updateCard_failedCanceled">Installation abgebrochen.</string>
+    <string name="updraft_updateCard_failedDownload">Download fehlgeschlagen. Prüfen Sie die Internetverbindung.</string>
+    <string name="updraft_updateCard_failedInstall">Installation fehlgeschlagen. Öffnen Sie stattdessen die Download-Seite.</string>
+    <string name="updraft_updateCard_hideNotes">Neuerungen ausblenden</string>
+    <string name="updraft_updateCard_installButton">Update installieren</string>
+    <string name="updraft_updateCard_installed">Update installiert</string>
+    <string name="updraft_updateCard_installing">Update wird installiert</string>
+    <string name="updraft_updateCard_installingHint">Die App wird dabei kurz beendet</string>
+    <string name="updraft_updateCard_laterButton">Später erinnern</string>
+    <string name="updraft_updateCard_openButton">Download öffnen</string>
+    <string name="updraft_updateCard_showNotes">Neuerungen anzeigen</string>
+    <string name="updraft_updateCard_title">Neue Version</string>
+    <string name="updraft_updateCard_whatsNew">Was ist neu</string>
 </resources>

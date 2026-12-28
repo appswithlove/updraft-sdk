@@ -30,7 +30,7 @@ private fun dialogViewController(event: UpdraftEvent, onDismissed: () -> Unit): 
             is UpdraftEvent.UpdateAvailable -> UpdateAvailableDialog(
                 event = event,
                 onOpen = { url -> Updraft.openUpdateUrl(url); onDismissed() },
-                onLater = onDismissed,
+                onLater = { Updraft.snoozeUpdate(event); onDismissed() },
             )
             UpdraftEvent.ShowFeedbackHint -> FeedbackHintDialog(onDismiss = onDismissed)
             UpdraftEvent.FeedbackDisabled -> FeedbackDisabledDialog(onDismiss = onDismissed)

@@ -8,8 +8,6 @@ import androidx.activity.compose.setContent
 import com.appswithlove.updraft.UpdraftEvent
 import com.appswithlove.updraft.ui.dialogs.FeedbackDisabledDialog
 import com.appswithlove.updraft.ui.dialogs.FeedbackHintDialog
-import com.appswithlove.updraft.ui.dialogs.UpdateAvailableDialog
-import com.appswithlove.updraft.Updraft
 
 class UpdraftOverlayActivity : ComponentActivity() {
 
@@ -23,11 +21,6 @@ class UpdraftOverlayActivity : ComponentActivity() {
         }
         setContent {
             when (event) {
-                is UpdraftEvent.UpdateAvailable -> UpdateAvailableDialog(
-                    event = event,
-                    onOpen = { url -> Updraft.openUpdateUrl(url); finish() },
-                    onLater = { finish() },
-                )
                 UpdraftEvent.ShowFeedbackHint -> FeedbackHintDialog(onDismiss = { finish() })
                 UpdraftEvent.FeedbackDisabled -> FeedbackDisabledDialog(onDismiss = { finish() })
                 else -> finish()

@@ -57,6 +57,7 @@ kotlin {
 dependencies {
     implementation(project(":sample:composeApp"))
     implementation(project(":updraft-sdk"))
+    implementation(project(":updraft-sdk-installer"))
     implementation(libs.androidx.activity.compose)
     implementation("androidx.compose.foundation:foundation:${libs.versions.composeUi.get()}")
 }
