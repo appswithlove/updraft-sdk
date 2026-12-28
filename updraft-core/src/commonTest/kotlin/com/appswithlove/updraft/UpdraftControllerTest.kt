@@ -13,7 +13,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 private class FakeStore : KeyValueStore {
     val map = mutableMapOf<String, Boolean>()
@@ -50,7 +52,6 @@ class UpdraftControllerTest {
 
         controller.events.test {
             controller.onForeground()
-            assertIs<UpdraftEvent.ShowFeedbackHint>(awaitItem())
             val event = awaitItem()
             val update = assertIs<UpdraftEvent.UpdateAvailable>(event)
             assertEquals("https://u", update.url)
@@ -66,7 +67,6 @@ class UpdraftControllerTest {
 
         controller.events.test {
             controller.onForeground()
-            assertIs<UpdraftEvent.ShowFeedbackHint>(awaitItem())
             assertIs<UpdraftEvent.FeedbackDisabled>(awaitItem())
             cancelAndIgnoreRemainingEvents()
         }
@@ -82,6 +82,53 @@ class UpdraftControllerTest {
             advanceUntilIdle()
             expectNoEvents()
         }
+    }
+
+    @Test
+    fun feedbackDisabledInUpdraft_showsNoHint() = runTest {
+        val api = FakeApi().apply { feedbackEnabled = false }
+        val controller = UpdraftController(settings, api, FakeStore(), this)
+
+        controller.events.test {
+            controller.onForeground()
+            assertIs<UpdraftEvent.CloseFeedback>(awaitItem())
+            advanceUntilIdle()
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun feedbackDisabledInCode_showsNothing() = runTest {
+        val settings = UpdraftSettings(appKey = "a", sdkKey = "s", feedbackEnabled = false)
+
+        for (enabledInUpdraft in listOf(true, false)) {
+            val api = FakeApi().apply { feedbackEnabled = enabledInUpdraft }
+            val store = FakeStore().apply { map["is_feedback_enabled_property"] = !enabledInUpdraft }
+            val controller = UpdraftController(settings, api, store, this)
+
+            controller.events.test {
+                controller.onForeground()
+                advanceUntilIdle()
+                expectNoEvents()
+            }
+        }
+    }
+
+    @Test
+    fun shake_opensFeedbackOnlyWhileUpdraftAllowsIt() = runTest {
+        val api = FakeApi().apply { feedbackEnabled = false }
+        val controller = UpdraftController(settings, api, FakeStore(), this)
+        assertFalse(controller.shakeOpensFeedback())
+
+        api.feedbackEnabled = true
+        controller.onForeground()
+        advanceUntilIdle()
+        assertTrue(controller.shakeOpensFeedback())
+
+        api.feedbackEnabled = false
+        controller.onForeground()
+        advanceUntilIdle()
+        assertFalse(controller.shakeOpensFeedback())
     }
 
     @Test

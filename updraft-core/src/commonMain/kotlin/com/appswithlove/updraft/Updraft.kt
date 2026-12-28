@@ -3,7 +3,6 @@ package com.appswithlove.updraft
 import com.appswithlove.updraft.api.UpdraftApi
 import com.appswithlove.updraft.api.UpdraftApiContract
 import com.appswithlove.updraft.interactor.CheckFeedbackEnabledInteractor
-import com.appswithlove.updraft.interactor.CheckFeedbackResultModel
 import com.appswithlove.updraft.interactor.CheckUpdateInteractor
 import com.appswithlove.updraft.interactor.UpdateSnooze
 import com.appswithlove.updraft.platform.KeyValueStore
@@ -78,10 +77,12 @@ internal class UpdraftController(
     var feedbackUiPresenter: FeedbackUiPresenter? = null
 
     fun onForeground() {
-        if (settings.feedbackEnabled) showFeedbackHint()
         checkForUpdate(ignoreSnooze = false)
-        checkFeedbackEnabled()
+        if (settings.feedbackEnabled) checkFeedbackEnabled()
     }
+
+    /** Follows the last answer from Updraft, also while offline. */
+    fun shakeOpensFeedback(): Boolean = checkFeedbackInteractor.wasEnabled()
 
     fun checkForUpdate(ignoreSnooze: Boolean = true) {
         scope.launch {
@@ -138,15 +139,10 @@ internal class UpdraftController(
         scope.launch {
             try {
                 val result = checkFeedbackInteractor.run()
-                if (result.showAlert) {
-                    when (result.alertType) {
-                        CheckFeedbackResultModel.AlertType.FeedbackDisabled ->
-                            publish(UpdraftEvent.FeedbackDisabled)
-                        CheckFeedbackResultModel.AlertType.HowToGiveFeedback ->
-                            showFeedbackHint()
-                    }
-                }
-                if (!result.isFeedbackEnabled) {
+                if (result.isFeedbackEnabled) {
+                    showFeedbackHint()
+                } else {
+                    if (result.showAlert) publish(UpdraftEvent.FeedbackDisabled)
                     publish(UpdraftEvent.CloseFeedback)
                 }
             } catch (t: Throwable) {
@@ -240,7 +236,10 @@ object Updraft {
         if (settings.storeRelease) return
 
         if (settings.feedbackEnabled) {
-            val detector = createShakeDetector { showFeedback() }
+            // The detector pauses itself after a shake, so an ignored one has to resume it.
+            val detector = createShakeDetector {
+                if (newController.shakeOpensFeedback()) showFeedback() else shakeDetector?.setEnabled(true)
+            }
             shakeDetector = detector
             detector.start()
         }

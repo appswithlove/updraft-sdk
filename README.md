@@ -77,7 +77,7 @@ Optional `UpdraftSettings` parameters:
 | --- | --- | --- |
 | `logLevel` | `LogLevel.Error` | `None`, `Error`, or `Debug` console logging |
 | `showFeedbackAlert` | `true` | show the "shake to give feedback" hint |
-| `feedbackEnabled` | `true` | set `false` to force disable feedback |
+| `feedbackEnabled` | `true` | set `false` to turn off the shake gesture and its messages, whatever is set in Updraft |
 | `storeRelease` | `false` | set `true` in store builds to disable Updraft features |
 | `sendNavigationStack` | `true` | set `false` to never send navigation info with feedback |
 | `baseUrl` | production API | override only for self hosted Updraft instances |
