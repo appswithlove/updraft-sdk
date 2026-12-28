@@ -14,6 +14,7 @@ import com.appswithlove.updraft.platform.createScreenshotGrabber
 import com.appswithlove.updraft.platform.createShakeDetector
 import com.appswithlove.updraft.platform.currentAppInfo
 import com.appswithlove.updraft.platform.currentNavigationStack
+import com.appswithlove.updraft.platform.isManagedInstall
 import com.appswithlove.updraft.platform.openUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +37,7 @@ internal class UpdraftController(
     store: KeyValueStore,
     private val scope: CoroutineScope,
     private val navigationStackSource: () -> String = { "" },
+    private val isManagedInstall: () -> Boolean = { false },
 ) {
     private val checkUpdateInteractor = CheckUpdateInteractor(api)
     private val checkFeedbackInteractor = CheckFeedbackEnabledInteractor(api, store)
@@ -87,6 +89,12 @@ internal class UpdraftController(
     fun checkForUpdate(ignoreSnooze: Boolean = true) {
         scope.launch {
             try {
+                if (isManagedInstall()) {
+                    if (settings.logLevel == LogLevel.Debug) {
+                        println("Updraft: no update check, an MDM or a store updates this app")
+                    }
+                    return@launch
+                }
                 val result = checkUpdateInteractor.checkUpdate()
                 val url = result.url
                 val snoozed = !ignoreSnooze && updateSnooze.isSnoozed(result.version)
@@ -228,7 +236,7 @@ object Updraft {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val api = UpdraftApi(settings, currentAppInfo())
         val store = createKeyValueStore(CheckFeedbackEnabledInteractor.STORE_NAME)
-        val newController = UpdraftController(settings, api, store, scope, ::resolveNavigationStack)
+        val newController = UpdraftController(settings, api, store, scope, ::resolveNavigationStack, ::isManagedInstall)
         controller = newController
 
         // Store builds: no shake detector and no automatic update checks. Updraft.events stays

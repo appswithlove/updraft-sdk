@@ -115,6 +115,9 @@ actual fun openUrl(url: String) {
     UIApplication.sharedApplication.openURL(nsUrl, options = emptyMap<Any?, Any>(), completionHandler = null)
 }
 
+// iOS does not tell an app who installed it.
+actual fun isManagedInstall(): Boolean = false
+
 private class IosForegroundObserver(
     private val onForeground: () -> Unit,
     private val onBackground: () -> Unit,
