@@ -25,6 +25,8 @@ import com.appswithlove.updraft.Updraft
 import com.appswithlove.updraft.UpdraftEvent
 import com.appswithlove.updraft.platform.CurrentActivityManager
 import com.appswithlove.updraft.platform.currentAppInfo
+import com.appswithlove.updraft.ui.dialogs.AnimatedCard
+import com.appswithlove.updraft.ui.dialogs.CardVisibility
 import com.appswithlove.updraft.ui.dialogs.FeedbackDisabledCard
 import com.appswithlove.updraft.ui.dialogs.FeedbackHintCard
 import com.appswithlove.updraft.ui.dialogs.UpdateCard
@@ -49,15 +51,19 @@ internal class CardHost(private val scope: CoroutineScope) {
 
     private var content by mutableStateOf<Content?>(null)
     private var state by mutableStateOf<UpdateState?>(null)
+    private var cardVisibility = CardVisibility()
     private var installJob: Job? = null
     private var hideJob: Job? = null
     private var container: FrameLayout? = null
 
     fun start() = CurrentActivityManager.addListener { activity ->
         hideJob?.cancel()
+        // Leaving the screen cuts the exit animation short, so it doesn't continue on the next one.
+        if (!cardVisibility.isShown) remove()
         if (activity == null || activity.isUpdraftScreen()) return@addListener
         if (Updraft.updateInstaller?.consumeJustUpdated() == true) {
             content = currentAppInfo().let { Content.Installed("${it.versionName} (${it.versionCode})") }
+            cardVisibility.show()
         }
         if (content != null) attach(activity)
     }
@@ -82,6 +88,7 @@ internal class CardHost(private val scope: CoroutineScope) {
 
     private fun present(new: Content) {
         content = new
+        cardVisibility.show()
         CurrentActivityManager.current?.takeUnless { it.isUpdraftScreen() }?.let(::attach)
     }
 
@@ -106,6 +113,12 @@ internal class CardHost(private val scope: CoroutineScope) {
     }
 
     private fun hide() {
+        cardVisibility.hide()
+        if (container == null) remove()
+    }
+
+    private fun remove() {
+        cardVisibility = CardVisibility()
         content = null
         state = null
         detach()
@@ -125,7 +138,11 @@ internal class CardHost(private val scope: CoroutineScope) {
             view.setViewTreeLifecycleOwner(owner)
             view.setViewTreeSavedStateRegistryOwner(owner)
         }
-        view.addView(ComposeView(activity).apply { setContent { Card(icon) } })
+        view.addView(
+            ComposeView(activity).apply {
+                setContent { AnimatedCard(cardVisibility, onHidden = ::remove) { Card(icon) } }
+            },
+        )
         parent.addView(
             view,
             FrameLayout.LayoutParams(
