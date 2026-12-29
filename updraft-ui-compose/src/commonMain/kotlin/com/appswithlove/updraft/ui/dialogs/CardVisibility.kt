@@ -38,13 +38,22 @@ class CardVisibility {
     }
 }
 
-/** Slides [content] in from the bottom edge and back out. [onHidden] runs once it is gone. */
+/**
+ * Slides [content] in from the bottom edge and back out. [onEnter] runs when it starts to slide in, but not when it
+ * only moves to the next screen. [onHidden] runs once it is gone.
+ */
 @Composable
-fun AnimatedCard(visibility: CardVisibility, onHidden: () -> Unit, content: @Composable () -> Unit) {
+fun AnimatedCard(
+    visibility: CardVisibility,
+    onEnter: () -> Unit,
+    onHidden: () -> Unit,
+    content: @Composable () -> Unit,
+) {
     val progress = visibility.progress
     LaunchedEffect(visibility.isShown) {
         if (visibility.isShown) {
             delay(ENTER_DELAY_MS)
+            if (progress.value == 0f) onEnter()
             progress.animateTo(1f, EnterSpring)
         } else {
             progress.animateTo(0f, ExitSpring)

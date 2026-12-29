@@ -1,7 +1,10 @@
 package com.appswithlove.updraft.android
 
 import android.app.Activity
+import android.os.Build
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
@@ -140,7 +143,9 @@ internal class CardHost(private val scope: CoroutineScope) {
         }
         view.addView(
             ComposeView(activity).apply {
-                setContent { AnimatedCard(cardVisibility, onHidden = ::remove) { Card(icon) } }
+                setContent {
+                    AnimatedCard(cardVisibility, onEnter = { vibrateForUpdate(this) }, onHidden = ::remove) { Card(icon) }
+                }
             },
         )
         parent.addView(
@@ -152,6 +157,18 @@ internal class CardHost(private val scope: CoroutineScope) {
             ),
         )
         container = view
+    }
+
+    // Follows the touch feedback setting of the device and needs no permission.
+    private fun vibrateForUpdate(view: View) {
+        if (content !is Content.Available) return
+        view.performHapticFeedback(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                HapticFeedbackConstants.CONFIRM
+            } else {
+                HapticFeedbackConstants.CONTEXT_CLICK
+            },
+        )
     }
 
     private fun detach() {
