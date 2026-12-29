@@ -164,9 +164,10 @@ internal class CardHost(private val scope: CoroutineScope) {
         if (content !is Content.Available) return
         view.performHapticFeedback(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                HapticFeedbackConstants.CONFIRM
+                // Chosen for its feel: a double click, easier to notice than the single click of CONFIRM.
+                HapticFeedbackConstants.REJECT
             } else {
-                HapticFeedbackConstants.CONTEXT_CLICK
+                HapticFeedbackConstants.LONG_PRESS
             },
         )
     }
