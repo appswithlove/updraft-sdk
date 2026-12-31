@@ -1,6 +1,7 @@
 package com.appswithlove.updraft.ui.ios
 
 import androidx.compose.ui.window.ComposeUIViewController
+import com.appswithlove.updraft.InternalUpdraftApi
 import com.appswithlove.updraft.Updraft
 import com.appswithlove.updraft.UpdraftEvent
 import com.appswithlove.updraft.ui.dialogs.FeedbackDisabledDialog
@@ -10,7 +11,6 @@ import com.appswithlove.updraft.ui.feedback.FeedbackScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import platform.UIKit.UIApplication
 import platform.UIKit.UIColor
@@ -59,12 +59,12 @@ object UpdraftIos {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var started = false
 
+    @OptIn(InternalUpdraftApi::class)
     fun autoWire() {
         if (started) return
         started = true
         scope.launch {
-            // Wait until the host app calls Updraft.start()
-            while (!runCatching { Updraft.settings }.isSuccess) delay(100)
+            Updraft.awaitStart()
             Updraft.events.collect { event ->
                 when (event) {
                     is UpdraftEvent.UpdateAvailable,
