@@ -16,7 +16,10 @@ import com.appswithlove.updraft.platform.currentAppInfo
 import com.appswithlove.updraft.platform.currentNavigationStack
 import com.appswithlove.updraft.platform.isManagedInstall
 import com.appswithlove.updraft.platform.openUrl
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -190,12 +193,19 @@ object Updraft {
     private var shakeDetector: ShakeDetector? = null
     private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var feedbackJob: Job? = null
+    private val started = CompletableDeferred<Unit>()
 
     val settings: UpdraftSettings
         get() = checkNotNull(currentSettings) { "Must call Updraft.start() first" }
 
     val events: SharedFlow<UpdraftEvent>
         get() = requireController().events
+
+    /** Suspends until [start] was called. From then on [events] is available. */
+    @InternalUpdraftApi
+    @OptIn(ExperimentalObjCRefinement::class)
+    @HiddenFromObjC
+    suspend fun awaitStart() = started.await()
 
     /**
      * Optional hook to report the app's navigation stack with feedback uploads,
@@ -238,6 +248,7 @@ object Updraft {
         val store = createKeyValueStore(CheckFeedbackEnabledInteractor.STORE_NAME)
         val newController = UpdraftController(settings, api, store, scope, ::resolveNavigationStack, ::isManagedInstall)
         controller = newController
+        started.complete(Unit)
 
         // Store builds: no shake detector and no automatic update checks. Updraft.events stays
         // subscribable so platform hosts that auto-wire keep working.
