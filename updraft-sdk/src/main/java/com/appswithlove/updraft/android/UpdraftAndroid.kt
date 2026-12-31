@@ -2,6 +2,7 @@ package com.appswithlove.updraft.android
 
 import android.content.Context
 import androidx.startup.Initializer
+import com.appswithlove.updraft.InternalUpdraftApi
 import com.appswithlove.updraft.Updraft
 import com.appswithlove.updraft.UpdraftEvent
 import com.appswithlove.updraft.platform.UpdraftContext
@@ -9,7 +10,6 @@ import com.appswithlove.updraft.platform.UpdraftCoreInitializer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 object UpdraftAndroid {
@@ -17,12 +17,12 @@ object UpdraftAndroid {
     private val cards = CardHost(scope)
     private var started = false
 
+    @OptIn(InternalUpdraftApi::class)
     fun autoWire() {
         if (started) return
         started = true
         scope.launch {
-            // Wait until the host app calls Updraft.start()
-            while (!runCatching { Updraft.settings }.isSuccess) delay(100)
+            Updraft.awaitStart()
             cards.start()
             Updraft.events.collect { event ->
                 when (event) {

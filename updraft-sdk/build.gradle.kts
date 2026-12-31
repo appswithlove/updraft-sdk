@@ -52,6 +52,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)
+    testImplementation(kotlin("test-junit"))
+    testImplementation(libs.robolectric)
 }
 
 mavenPublishing {
